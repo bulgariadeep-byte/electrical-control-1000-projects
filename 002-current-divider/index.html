@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المشروع 002 | محاكي تقسيم التيار وقانون كيرشوف (KCL)</title>
+  <style>
+    :root {
+      --bg: #07131a;
+      --card: #0f232e;
+      --border: rgba(255, 255, 255, 0.12);
+      --ink: #f1f7fa;
+      --muted: #9eb7c4;
+      --teal: #2dd4bf;
+      --gold: #fbbf24;
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #102e3d, var(--bg) 55%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 1.25rem;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.35rem;
+      margin-bottom: 1.2rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(45, 212, 191, 0.15);
+      color: var(--teal);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    h1 { font-size: clamp(1.35rem, 3vw, 1.9rem); margin-bottom: 0.35rem; }
+    p.sub { color: var(--muted); font-size: 0.95rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem;
+    }
+    .panel h2 { font-size: 1.1rem; margin-bottom: 0.9rem; color: var(--teal); }
+    .field { margin-bottom: 0.95rem; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .field input[type="number"] {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #081821;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.6rem; }
+    button {
+      background: rgba(45, 212, 191, 0.14);
+      color: var(--teal);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    button:hover { background: rgba(45, 212, 191, 0.25); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .metric {
+      background: #081821;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem;
+    }
+    .metric span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .metric strong { font-size: 1.25rem; color: var(--teal); }
+    .metric.i1 strong { color: var(--gold); }
+    .metric.i2 strong { color: var(--sky); }
+    .verdict {
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: #081821;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    svg.diagram {
+      width: 100%;
+      height: auto;
+      background: #081821;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">سلسلة الـ 1000 مشروع • المشروع 002 / 1000</span>
+      <h1>محاكي قانون كيرشوف للتيارات وتقسيم التيار (KCL &amp; Current Divider)</h1>
+      <p class="sub">راقب كيفية توزع التيار الكلي (I_total) بين فرعين متوازيين (R1 و R2) وتحقق من توازن العقدة (I1 + I2 = I_total).</p>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>1. مدخلات الدائرة المتوازية</h2>
+        <div class="field">
+          <label for="itotal">التيار الكلي الداخل I_total (مللي أمبير mA)</label>
+          <input type="number" id="itotal" value="100" step="1" min="0.1" />
+        </div>
+        <div class="field">
+          <label for="r1">مقاومة الفرع الأول R1 (أوم Ω)</label>
+          <input type="number" id="r1" value="20" step="1" min="0.1" />
+        </div>
+        <div class="field">
+          <label for="r2">مقاومة الفرع الثاني R2 (أوم Ω)</label>
+          <input type="number" id="r2" value="80" step="1" min="0.1" />
+        </div>
+        <div class="presets">
+          <button type="button" onclick="setCase(100, 20, 80)">تحدي (100mA, 20Ω, 80Ω)</button>
+          <button type="button" onclick="setCase(12, 3000, 6000)">مثال (12mA, 3kΩ, 6kΩ)</button>
+          <button type="button" onclick="setCase(50, 1000, 1000)">فرعان متساويان</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>2. توزيع التيارات والتحقق من KCL</h2>
+        <svg class="diagram" viewBox="0 0 360 160" aria-label="مخطط مقسم التيار">
+          <line x1="35" y1="35" x2="120" y2="35" stroke="#2dd4bf" stroke-width="2.5"/>
+          <text x="20" y="25" fill="#2dd4bf" font-size="12" font-weight="bold">I_total</text>
+          <circle cx="120" cy="35" r="4.5" fill="#2dd4bf"/>
+
+          <line x1="120" y1="35" x2="120" y2="55" stroke="#fbbf24" stroke-width="2"/>
+          <line x1="120" y1="35" x2="255" y2="35" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="255" y1="35" x2="255" y2="55" stroke="#38bdf8" stroke-width="2"/>
+
+          <rect x="106" y="55" width="28" height="44" rx="4" fill="#0f232e" stroke="#fbbf24" stroke-width="2"/>
+          <text x="64" y="80" fill="#fbbf24" font-size="12" font-weight="bold">I1 (R1)</text>
+
+          <rect x="241" y="55" width="28" height="44" rx="4" fill="#0f232e" stroke="#38bdf8" stroke-width="2"/>
+          <text x="278" y="80" fill="#38bdf8" font-size="12" font-weight="bold">I2 (R2)</text>
+
+          <line x1="120" y1="99" x2="120" y2="128" stroke="#fbbf24" stroke-width="2"/>
+          <line x1="255" y1="99" x2="255" y2="128" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="70" y1="128" x2="300" y2="128" stroke="#9eb7c4" stroke-width="2.5"/>
+          <text x="160" y="146" fill="#9eb7c4" font-size="11">العقدة السفلية / المرجع</text>
+        </svg>
+
+        <div class="metrics">
+          <div class="metric i1">
+            <span>تيار الفرع الأول I1</span>
+            <strong id="i1Out">80.00 mA</strong>
+          </div>
+          <div class="metric i2">
+            <span>تيار الفرع الثاني I2</span>
+            <strong id="i2Out">20.00 mA</strong>
+          </div>
+          <div class="metric">
+            <span>المجموع (I1 + I2)</span>
+            <strong id="sumOut">100.00 mA</strong>
+          </div>
+          <div class="metric">
+            <span>المقاومة المكافئة R∥</span>
+            <strong id="rpOut">16.00 Ω</strong>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdictText"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const itEl = document.getElementById('itotal');
+    const r1El = document.getElementById('r1');
+    const r2El = document.getElementById('r2');
+
+    function setCase(it, r1, r2) {
+      itEl.value = it;
+      r1El.value = r1;
+      r2El.value = r2;
+      calculate();
+    }
+
+    function calculate() {
+      const it = Math.max(0.01, parseFloat(itEl.value) || 0);
+      const r1 = Math.max(0.1, parseFloat(r1El.value) || 0.1);
+      const r2 = Math.max(0.1, parseFloat(r2El.value) || 0.1);
+
+      const i1 = it * (r2 / (r1 + r2));
+      const i2 = it * (r1 / (r1 + r2));
+      const rp = (r1 * r2) / (r1 + r2);
+
+      document.getElementById('i1Out').textContent = i1.toFixed(2) + ' mA';
+      document.getElementById('i2Out').textContent = i2.toFixed(2) + ' mA';
+      document.getElementById('sumOut').textContent = (i1 + i2).toFixed(2) + ' mA';
+      document.getElementById('rpOut').textContent = rp.toFixed(2) + ' Ω';
+
+      const verdict = document.getElementById('verdictText');
+      if (Math.abs(r1 - r2) < 1e-6) {
+        verdict.textContent = 'تحقق KCL: المقاومتان متساويتان، لذا ينقسم التيار بالتساوي بين الفرعين.';
+      } else if (r1 < r2) {
+        verdict.textContent = `تحقق KCL: الفرع الأول (R1) أقل مقاومة فمرّ به ${i1.toFixed(2)} mA، ومجموع الفرعين يساوي ${it.toFixed(2)} mA.`;
+      } else {
+        verdict.textContent = `تحقق KCL: الفرع الثاني (R2) أقل مقاومة فمرّ به ${i2.toFixed(2)} mA، ومجموع الفرعين يساوي ${it.toFixed(2)} mA.`;
+      }
+    }
+
+    [itEl, r1El, r2El].forEach(el => el.addEventListener('input', calculate));
+    calculate();
+  </script>
+</body>
+</html>
