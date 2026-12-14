@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المشروع 001 | محاكي مقسم الجهد وتأثير التحميل</title>
+  <style>
+    :root {
+      --bg: #07131a;
+      --card: #0f232e;
+      --border: rgba(255, 255, 255, 0.12);
+      --ink: #f1f7fa;
+      --muted: #9eb7c4;
+      --teal: #2dd4bf;
+      --gold: #fbbf24;
+      --red: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #102e3d, var(--bg) 55%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 1.25rem;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.35rem;
+      margin-bottom: 1.2rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(45, 212, 191, 0.15);
+      color: var(--teal);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    h1 { font-size: clamp(1.35rem, 3vw, 1.9rem); margin-bottom: 0.35rem; }
+    p.sub { color: var(--muted); font-size: 0.95rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.25rem;
+    }
+    .panel h2 { font-size: 1.1rem; margin-bottom: 0.9rem; color: var(--teal); }
+    .field { margin-bottom: 0.95rem; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .field input[type="number"], .field select {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #081821;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.6rem; }
+    button {
+      background: rgba(45, 212, 191, 0.14);
+      color: var(--teal);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    button:hover { background: rgba(45, 212, 191, 0.25); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .metric {
+      background: #081821;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem;
+    }
+    .metric span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .metric strong { font-size: 1.25rem; color: var(--teal); }
+    .metric.warn strong { color: var(--red); }
+    .metric.good strong { color: var(--gold); }
+    .verdict {
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: #081821;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    svg.diagram {
+      width: 100%;
+      height: auto;
+      background: #081821;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">سلسلة الـ 1000 مشروع • المشروع 001 / 1000</span>
+      <h1>محاكي مقسم الجهد وتأثير التحميل (Voltage Divider &amp; Loading Effect)</h1>
+      <p class="sub">اختبر العلاقة بين مقاومات التقسيم ومقاومة الحمل (R_L) وراقب انخفاض الجهد الفعلي ونسبة الخطأ لحظيًا.</p>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>1. مدخلات الدائرة</h2>
+        <div class="field">
+          <label for="vin">جهد المصدر V_in (فولت)</label>
+          <input type="number" id="vin" value="10" step="0.1" min="0.1" />
+        </div>
+        <div class="field">
+          <label for="r1">المقاومة العلوية R1 (أوم Ω)</label>
+          <input type="number" id="r1" value="10000" step="100" min="1" />
+        </div>
+        <div class="field">
+          <label for="r2">المقاومة السفلية R2 (أوم Ω)</label>
+          <input type="number" id="r2" value="10000" step="100" min="1" />
+        </div>
+        <div class="field">
+          <label for="rload">مقاومة الحمل R_L (أوم Ω)</label>
+          <input type="number" id="rload" value="10000" step="100" min="1" />
+          <div class="presets">
+            <button type="button" onclick="setLoad(10000)">حمل مساوٍ 10kΩ</button>
+            <button type="button" onclick="setLoad(100000)">حمل 100kΩ (10x)</button>
+            <button type="button" onclick="setLoad(1000000)">حمل 1MΩ (100x)</button>
+            <button type="button" onclick="setLoad(100000000)">بدون حمل تقريبًا</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>2. التحليل الهندسي والنتائج</h2>
+        <svg class="diagram" viewBox="0 0 360 155" aria-label="مخطط مقسم الجهد">
+          <line x1="60" y1="25" x2="170" y2="25" stroke="#2dd4bf" stroke-width="2.5"/>
+          <text x="18" y="30" fill="#f1f7fa" font-size="13" font-weight="bold">Vin</text>
+          <rect x="156" y="35" width="28" height="32" rx="4" fill="#0f232e" stroke="#2dd4bf" stroke-width="2"/>
+          <line x1="170" y1="25" x2="170" y2="35" stroke="#2dd4bf" stroke-width="2.5"/>
+          <line x1="170" y1="67" x2="170" y2="85" stroke="#2dd4bf" stroke-width="2.5"/>
+          <text x="115" y="55" fill="#9eb7c4" font-size="12">R1</text>
+
+          <circle cx="170" cy="80" r="4" fill="#fbbf24"/>
+          <line x1="170" y1="80" x2="275" y2="80" stroke="#fbbf24" stroke-width="2.5"/>
+          <text x="282" y="84" fill="#fbbf24" font-size="13" font-weight="bold">Vout</text>
+
+          <rect x="156" y="92" width="28" height="32" rx="4" fill="#0f232e" stroke="#2dd4bf" stroke-width="2"/>
+          <line x1="170" y1="80" x2="170" y2="92" stroke="#2dd4bf" stroke-width="2.5"/>
+          <line x1="170" y1="124" x2="170" y2="140" stroke="#2dd4bf" stroke-width="2.5"/>
+          <text x="115" y="112" fill="#9eb7c4" font-size="12">R2</text>
+
+          <rect x="242" y="92" width="28" height="32" rx="4" fill="#0f232e" stroke="#f87171" stroke-width="2"/>
+          <line x1="256" y1="80" x2="256" y2="92" stroke="#f87171" stroke-width="2"/>
+          <line x1="256" y1="124" x2="256" y2="140" stroke="#f87171" stroke-width="2"/>
+          <text x="276" y="112" fill="#f87171" font-size="12">RL</text>
+
+          <line x1="145" y1="140" x2="280" y2="140" stroke="#9eb7c4" stroke-width="2.5"/>
+          <text x="195" y="152" fill="#9eb7c4" font-size="11">GND (0V)</text>
+        </svg>
+
+        <div class="metrics">
+          <div class="metric">
+            <span>الجهد النظري بدون حمل</span>
+            <strong id="vUnloaded">5.00 V</strong>
+          </div>
+          <div class="metric good">
+            <span>الجهد الفعلي تحت الحمل</span>
+            <strong id="vLoaded">3.33 V</strong>
+          </div>
+          <div class="metric warn" id="errBox">
+            <span>نسبة خطأ التحميل</span>
+            <strong id="errPct">33.33%</strong>
+          </div>
+          <div class="metric">
+            <span>المقاومة المكافئة R_eq</span>
+            <strong id="rEq">5,000 Ω</strong>
+          </div>
+        </div>
+
+        <div class="verdict" id="verdictText"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const vinEl = document.getElementById('vin');
+    const r1El = document.getElementById('r1');
+    const r2El = document.getElementById('r2');
+    const rloadEl = document.getElementById('rload');
+
+    function setLoad(val) {
+      rloadEl.value = val;
+      calculate();
+    }
+
+    function calculate() {
+      const vin = Math.max(0.01, parseFloat(vinEl.value) || 0);
+      const r1 = Math.max(1, parseFloat(r1El.value) || 1);
+      const r2 = Math.max(1, parseFloat(r2El.value) || 1);
+      const rl = Math.max(1, parseFloat(rloadEl.value) || 1);
+
+      const vUnloaded = vin * (r2 / (r1 + r2));
+      const rEq = (r2 * rl) / (r2 + rl);
+      const vLoaded = vin * (rEq / (r1 + rEq));
+      const err = ((vUnloaded - vLoaded) / vUnloaded) * 100;
+
+      document.getElementById('vUnloaded').textContent = vUnloaded.toFixed(3) + ' V';
+      document.getElementById('vLoaded').textContent = vLoaded.toFixed(3) + ' V';
+      document.getElementById('errPct').textContent = err.toFixed(2) + '%';
+      document.getElementById('rEq').textContent = Math.round(rEq).toLocaleString('en-US') + ' Ω';
+
+      const verdict = document.getElementById('verdictText');
+      if (err <= 1) {
+        verdict.textContent = 'ممتاز: خطأ التحميل أقل من 1% لأن مقاومة الحمل أكبر من R2 بأكثر من 100 مرة.';
+      } else if (err <= 10) {
+        verdict.textContent = 'مقبول عمليًا: خطأ التحميل ضمن حدود 10% (قاعدة R_L ≥ 10 × R2).';
+      } else {
+        verdict.textContent = 'تحذير هندسي: الحمل يسبب هبوطًا ملحوظًا في الجهد. قلّل قيم R1 و R2 أو استخدم عازل (Op-Amp Buffer).';
+      }
+    }
+
+    [vinEl, r1El, r2El, rloadEl].forEach(el => el.addEventListener('input', calculate));
+    calculate();
+  </script>
+</body>
+</html>
