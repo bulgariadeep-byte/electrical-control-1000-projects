@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المشروع 004: الرنين المتوالي RLC</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    .card { max-width: 740px; margin: auto; background: #1e293b; border-radius: 12px; padding: 24px; box-shadow: 0 10px 25px rgba(0,0,0,.35); }
+    h1 { margin-top: 0; font-size: 20px; color: #38bdf8; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 16px 0; }
+    label { display: block; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; }
+    input { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; box-sizing: border-box; }
+    .results { background: #0f172a; border-radius: 10px; padding: 16px; margin-top: 16px; line-height: 1.9; }
+    .badge-hi { color: #fbbf24; font-weight: bold; }
+    .badge-ok { color: #4ade80; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>محاكي الرنين في الدوائر المتوالية RLC — المشروع 004</h1>
+    <div class="grid">
+      <div><label>المقاومة R (Ω)</label><input id="r" type="number" value="10" min="0.1" step="0.5" /></div>
+      <div><label>المحاثة L (mH)</label><input id="l" type="number" value="50" min="0.1" step="1" /></div>
+      <div><label>السعة C (µF)</label><input id="c" type="number" value="1" min="0.01" step="0.1" /></div>
+      <div><label>جهد المصدر Vs (V)</label><input id="vs" type="number" value="10" min="0" step="0.5" /></div>
+    </div>
+    <div class="results" id="out"></div>
+  </div>
+  <script>
+    const ids = ["r", "l", "c", "vs"];
+    function calc() {
+      const r = Math.max(0.1, Number(document.getElementById("r").value) || 10);
+      const lMh = Math.max(0.1, Number(document.getElementById("l").value) || 50);
+      const cUf = Math.max(0.01, Number(document.getElementById("c").value) || 1);
+      const vs = Math.max(0, Number(document.getElementById("vs").value) || 10);
+
+      const lH = lMh * 1e-3;
+      const cF = cUf * 1e-6;
+      const f0 = 1 / (2 * Math.PI * Math.sqrt(lH * cF));
+      const xl0 = 2 * Math.PI * f0 * lH;
+      const q = (1 / r) * Math.sqrt(lH / cF);
+      const bw = f0 / q;
+      const i0Ma = (vs / r) * 1000;
+      const vLc = q * vs;
+      const qClass = q >= 10 ? "badge-hi" : "badge-ok";
+      const qNote = q >= 10 ? "انتقائية عالية (مراقبة ارتفاع الجهد على L و C عند الرنين)" : "انتقائية معتدلة";
+
+      document.getElementById("out").innerHTML = `
+        <div>تردد الرنين (f₀): <b>${f0.toFixed(2)} Hz</b></div>
+        <div>المفاعلة عند الرنين (X_L0 = X_C0): <b>${xl0.toFixed(2)} Ω</b></div>
+        <div>عامل الجودة (Q): <b>${q.toFixed(3)}</b> — <span class="${qClass}">${qNote}</span></div>
+        <div>عرض النطاق (BW): <b>${bw.toFixed(2)} Hz</b></div>
+        <div>تيار الرنين (I₀): <b>${i0Ma.toFixed(2)} mA</b></div>
+        <div>جهد الملف والمكثف عند الرنين (V_L0 = V_C0): <b>${vLc.toFixed(2)} V</b></div>
+      `;
+    }
+    ids.forEach(id => document.getElementById(id).addEventListener("input", calc));
+    calc();
+  </script>
+</body>
+</html>
